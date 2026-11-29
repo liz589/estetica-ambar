@@ -4,6 +4,8 @@ import { collection, doc, onSnapshot, query, runTransaction, where } from 'fireb
 import { db } from '../firebase';
 
 export interface CitaAgenda {
+  clienteNombre?: string;
+  clienteCorreo?: string;
   id: string; clienteId: string; nombre: string; profesionalNombre: string;
   profesionalId: string; fecha: string; inicio: number; fin: number;
   estado: 'CONFIRMADA' | 'CANCELADA' | 'ATENDIDA';

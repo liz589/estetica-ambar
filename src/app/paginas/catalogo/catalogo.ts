@@ -19,6 +19,7 @@ interface HorarioFecha {
 })
 export class Catalogo {
   nombreCentro = 'Estética Ámbar';
+  clienteNombre = signal('');
   autenticacion = inject(Autenticacion);
   permisos = inject(Permisos);
   reservas = inject(Reservas);
@@ -198,6 +199,7 @@ export class Catalogo {
       const vigente = await this.tratamientos.validarParaReserva(servicio.id);
       if (vigente.duracion !== servicio.duracion || vigente.categoria !== servicio.categoria) throw new Error('El servicio cambió. Vuelve a seleccionarlo.');
       const cita = await this.reservas.guardar({
+        clienteNombre: this.clienteNombre().trim(),
         servicioId: servicio.id, nombre: `${this.categoriaActual().nombre} · ${vigente.nombre}`,
         fecha, inicio: hora, fin: hora + vigente.duracion,
         efecto: vigente.permiteEfecto ? efectosPestanas[this.efectoSeleccionado()] : '',

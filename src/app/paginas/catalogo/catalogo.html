@@ -191,6 +191,27 @@
           }
 
           <div class="campo">
+            <label for="cliente-nombre">¿A nombre de quién está la cita?</label>
+            <input
+              id="cliente-nombre"
+              name="clienteNombre"
+              type="text"
+              autocomplete="name"
+              required
+              minlength="2"
+              maxlength="100"
+              #nombreClienta
+              [value]="clienteNombre()"
+              [disabled]="guardandoReserva()"
+              (input)="clienteNombre.set(nombreClienta.value)"
+              placeholder="Nombre y apellido"
+            >
+            @if (autenticacion.usuario(); as cuenta) {
+              <p>Correo de la reserva: {{ cuenta.email }}</p>
+            }
+          </div>
+
+          <div class="campo">
             <label for="fecha">Fecha de la cita</label>
 
             <input
@@ -356,6 +377,7 @@
           <li class="cita">
             <div>
               <strong>{{ cita.nombre }}</strong>
+              <p>A nombre de: {{ cita.clienteNombre || 'Nombre no registrado' }}</p>
 
               <p>
                 {{ cita.fecha }} ·

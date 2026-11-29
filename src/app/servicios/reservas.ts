@@ -20,6 +20,7 @@ export type EstadoReserva =
   | 'ATENDIDA';
 
 export interface DatosReserva {
+  clienteNombre: string;
   servicioId: string;
   nombre: string;
   fecha: string;
@@ -33,6 +34,7 @@ export interface DatosReserva {
 export interface ReservaGuardada extends DatosReserva {
   id: string;
   clienteId: string;
+  clienteCorreo: string;
   estado: EstadoReserva;
 }
 export interface Ocupacion {
@@ -51,6 +53,15 @@ export class Reservas {
 
     if (!usuario) {
       throw new Error('Inicia sesión para reservar.');
+    }
+
+    const clienteNombre = cita.clienteNombre.trim().replace(/\s+/g, ' ');
+    const clienteCorreo = usuario.email;
+    if (clienteNombre.length < 2 || clienteNombre.length > 100) {
+      throw new Error('Escribe el nombre de la clienta, entre 2 y 100 caracteres.');
+    }
+    if (!clienteCorreo || clienteCorreo.length > 254) {
+      throw new Error('Tu cuenta debe tener un correo para reservar.');
     }
 
     const horas = String(
@@ -116,6 +127,8 @@ export class Reservas {
       profesionalId: cita.profesionalId,
       profesionalNombre: cita.profesionalNombre,
       clienteId: usuario.uid,
+      clienteNombre,
+      clienteCorreo,
       estado: 'CONFIRMADA' as const
     };
 
