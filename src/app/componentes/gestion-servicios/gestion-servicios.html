@@ -1,0 +1,50 @@
+<section id="servicios-admin" aria-labelledby="titulo-servicios">
+  <header class="encabezado">
+    <div><h2 id="titulo-servicios">Servicios</h2><p>Gestiona los tratamientos del catálogo.</p></div>
+  </header>
+  @if (errorCategorias()) { <p role="alert">{{ errorCategorias() }}</p> }
+  @if (!errorCategorias() && opciones().length === 0) { <p>Primero crea una categoría en el apartado Categorías.</p> }
+  <div class="columnas">
+    <form #formulario="ngForm" class="tarjeta" (ngSubmit)="guardar()">
+      <h3>{{ editandoId ? 'Editar servicio' : 'Nuevo servicio' }}</h3>
+      <fieldset [disabled]="guardando()">
+        <label for="servicio-nombre">Nombre</label>
+        <input id="servicio-nombre" name="nombre" [(ngModel)]="nombre" required minlength="2" maxlength="100">
+        <label for="servicio-categoria">Categoría</label>
+        <select id="servicio-categoria" name="categoria" [(ngModel)]="categoria" required>
+          <option value="" disabled>Selecciona una categoría</option>
+          @for (opcion of opciones(); track opcion.id) { <option [value]="opcion.id">{{ opcion.nombre }}{{ opcion.activo ? '' : ' (inactiva)' }}</option> }
+        </select>
+        <label for="servicio-descripcion">Descripción</label>
+        <textarea id="servicio-descripcion" name="descripcion" [(ngModel)]="descripcion" rows="4" required minlength="5" maxlength="600"></textarea>
+        <label for="servicio-duracion">Duración en minutos</label>
+        <input id="servicio-duracion" name="duracion" type="number" [(ngModel)]="duracion" min="15" max="480" step="15" required aria-describedby="ayuda-duracion">
+        <small id="ayuda-duracion">Usa múltiplos de 15 minutos.</small>
+        @if (categoria === 'pestanas') {
+          <label class="casilla"><input type="checkbox" name="efecto" [(ngModel)]="permiteEfecto"> Permite elegir efecto</label>
+        }
+        <label class="casilla"><input type="checkbox" name="activo" [(ngModel)]="activo"> Activo para nuevas reservas</label>
+        <div class="acciones">
+          <button class="boton boton-ciruela" type="submit" [disabled]="formulario.invalid || guardando() || opciones().length === 0 || !!errorCategorias()">{{ guardando() ? 'Guardando…' : 'Guardar servicio' }}</button>
+          @if (editandoId) { <button class="boton boton-contorno" type="button" (click)="nueva()">Cancelar edición</button> }
+        </div>
+      </fieldset>
+    </form>
+    <div>
+      @if (cargando()) { <p role="status">Cargando servicios…</p> }
+      @if (errorCarga()) { <p role="alert">{{ errorCarga() }}</p> }
+      @for (item of lista(); track item.id) {
+        <article class="tarjeta ficha">
+          <h3>{{ item.nombre }}</h3>
+          <p>{{ nombreCategoria(item.categoria) }} · {{ item.duracion }} min · {{ item.activo ? 'Activo' : 'Inactivo' }}</p>
+          <p>{{ item.descripcion }}</p>
+          <button class="boton boton-contorno" type="button" [disabled]="guardando()" (click)="editar(item)" [attr.aria-label]="'Editar ' + item.nombre">Editar</button>
+        </article>
+      } @empty {
+        @if (!cargando() && !errorCarga()) { <p>Todavía no hay servicios. Completa el formulario para registrar el primero.</p> }
+      }
+    </div>
+  </div>
+  @if (mensaje()) { <p role="status">{{ mensaje() }}</p> }
+  @if (error()) { <p role="alert">{{ error() }}</p> }
+</section>

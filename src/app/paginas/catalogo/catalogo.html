@@ -1,0 +1,431 @@
+<header class="cabecera">
+  <div class="contenedor cabecera-contenido barra-cabecera">
+    <a class="marca" routerLink="/">
+      <span class="marca-sello" aria-hidden="true">A</span>
+      <span>Estética <strong>Ámbar</strong></span>
+    </a>
+
+    <nav class="cuenta-usuario" aria-label="Cuenta de usuario">
+      @if (autenticacion.cargandoSesion()) {
+        <span>Comprobando sesión…</span>
+      } @else if (autenticacion.usuario(); as usuario) {
+        @if (permisos.esAdministradora()) {
+          <a class="boton boton-contorno" routerLink="/admin">
+            Panel de administración
+          </a>
+        }
+
+        <div class="datos-usuario">
+          <span class="etiqueta-sesion">
+            @if (permisos.cargando()) {
+              Comprobando permisos…
+            } @else if (permisos.esAdministradora()) {
+              Administradora
+            } @else {
+              Clienta
+            }
+          </span>
+
+          <span class="correo-usuario">{{ usuario.email }}</span>
+        </div>
+
+        <button
+          class="boton boton-contorno"
+          type="button"
+          (click)="cerrarSesion()"
+        >
+          Cerrar sesión
+        </button>
+      } @else {
+        <a class="boton boton-contorno" routerLink="/acceso">
+          Iniciar sesión / Registrarse
+        </a>
+      }
+    </nav>
+  </div>
+</header>
+
+<main class="contenedor">
+  @if (permisos.error()) {
+    <p class="mensaje" role="alert">{{ permisos.error() }}</p>
+  }
+
+  <section class="portada" id="inicio">
+    <div class="portada-contenido">
+      <p class="ubicacion">Cuenca, Ecuador</p>
+      <h1>Agenda tu cita <em>de estética</em></h1>
+
+      <p class="portada-descripcion">
+        Descubre nuestras áreas de estética y elige tu próximo tratamiento.
+      </p>
+    </div>
+
+    <img
+      class="portada-imagen"
+      src="imagenes/estudio.webp"
+      width="1280"
+      height="853"
+      alt="Interior del centro de estética"
+    >
+  </section>
+
+  <div class="agenda">
+    <section id="servicios" aria-labelledby="titulo-servicios">
+      <div class="encabezado-seccion">
+        <h2 id="titulo-servicios">Servicios</h2>
+        <p>Elige una categoría y encuentra tu tratamiento.</p>
+      </div>
+
+      <div
+        class="filtros-categorias"
+        role="group"
+        aria-label="Categorías de servicios"
+      >
+        @for (categoria of listaCategorias(); track categoria.id) {
+          <button
+            type="button"
+            [disabled]="guardandoReserva()"
+            [attr.aria-pressed]="
+              categoriaSeleccionada() === categoria.id
+            "
+            (click)="seleccionarCategoria(categoria.id)"
+          >
+            {{ categoria.nombre }}
+          </button>
+        }
+      </div>
+
+      <div class="categoria-presentacion">
+        <img
+          [src]="categoriaActual().imagen"
+          (error)="imagenCategoriaError($event)"
+          [alt]="categoriaActual().textoAlternativo"
+          width="640"
+          height="427"
+        >
+
+        <div>
+          <h3>{{ categoriaActual().nombre }}</h3>
+          <p>{{ categoriaActual().descripcion }}</p>
+        </div>
+      </div>
+
+      @if (cargandoCategorias() || cargandoServicios()) { <p role="status">Cargando catálogo…</p> }
+      @if (errorCategorias()) { <p class="mensaje" role="alert">{{ errorCategorias() }}</p> }
+      @if (errorServicios()) { <p class="mensaje" role="alert">{{ errorServicios() }}</p> }
+      @if (!cargandoCategorias() && !errorCategorias() && listaCategorias().length === 0) {
+        <p>No hay categorías activas en este momento.</p>
+      }
+      @if (!cargandoServicios() && !errorServicios() && categoriaActual().id && serviciosFiltrados().length === 0) {
+        <p>Todavía no hay tratamientos activos en esta categoría.</p>
+      }
+      <div class="lista-servicios">
+        @for (servicio of serviciosFiltrados(); track servicio.id) {
+          <article
+            class="servicio"
+            [attr.data-seleccionada]="
+              servicioSeleccionado() === servicio.id
+            "
+          >
+            <div class="servicio-contenido">
+              <h4>{{ servicio.nombre }}</h4>
+              <p>{{ servicio.descripcion }}</p>
+            </div>
+
+            <div class="servicio-acciones">
+              <span class="duracion">
+                {{ servicio.duracion }} min
+              </span>
+
+              <button
+                class="boton-servicio"
+                type="button"
+                [disabled]="guardandoReserva()"
+                [attr.aria-label]="'Elegir ' + servicio.nombre"
+                [attr.aria-pressed]="
+                  servicioSeleccionado() === servicio.id
+                "
+                (click)="seleccionarServicio(servicio.id)"
+              >
+                Elegir
+              </button>
+            </div>
+          </article>
+        }
+      </div>
+    </section>
+
+    <section class="panel-reserva" aria-labelledby="titulo-seleccion">
+      <div class="panel-encabezado">
+        <h2 id="titulo-seleccion">Prepara tu cita</h2>
+        <p>Elige quién atenderá tu cita.</p>
+      </div>
+
+      <div class="detalle-seleccion">
+        @if (servicioActual(); as seleccionado) {
+          <h3>{{ seleccionado.nombre }}</h3>
+
+          <p>
+            {{ seleccionado.descripcion }}
+            · {{ seleccionado.duracion }} minutos
+          </p>
+
+          @if (seleccionado.permiteEfecto) {
+            <div class="campo">
+              <label for="efecto">Efecto de las extensiones</label>
+
+              <select
+                id="efecto"
+                #efecto
+                [disabled]="guardandoReserva()"
+                [value]="efectoSeleccionado()"
+                (change)="efectoSeleccionado.set(efecto.value)"
+              >
+                @for (opcion of listaEfectos; track opcion.id) {
+                  <option [value]="opcion.id">
+                    {{ opcion.nombre }}
+                  </option>
+                }
+              </select>
+            </div>
+          }
+
+          <div class="campo">
+            <label for="fecha">Fecha de la cita</label>
+
+            <input
+              id="fecha"
+              type="date"
+              #fecha
+              [min]="fechaMinima"
+              [disabled]="guardandoReserva()"
+              [value]="fechaSeleccionada()"
+              (change)="seleccionarFecha(fecha.value)"
+            >
+          </div>
+
+          @if (cargandoEquipo()) {
+            <p class="texto-suave" role="status">
+              Cargando profesionales…
+            </p>
+          }
+
+          @if (errorEquipo()) {
+            <p class="mensaje" role="alert">{{ errorEquipo() }}</p>
+          }
+
+          @if (fechaSeleccionada()) {
+            @if (cargandoDisponibilidad() || cargandoHorarios()) {
+              <p class="texto-suave" role="status">
+                Consultando horarios y disponibilidad…
+              </p>
+            }
+
+            @if (errorDisponibilidad()) {
+              <p class="mensaje" role="alert">
+                {{ errorDisponibilidad() }}
+              </p>
+            }
+
+            @if (errorHorarios()) {
+              <p class="mensaje" role="alert">
+                {{ errorHorarios() }}
+              </p>
+            }
+
+            <div class="campo">
+              <label for="profesional">Profesional disponible</label>
+
+              <select
+                id="profesional"
+                #profesional
+                [value]="profesionalSeleccionada()"
+                [disabled]="
+                  guardandoReserva() ||
+                  cargandoEquipo() ||
+                  cargandoDisponibilidad() ||
+                  cargandoHorarios() ||
+                  profesionalesDisponibles().length === 0
+                "
+                (change)="seleccionarProfesional(profesional.value)"
+              >
+                <option value="">Selecciona una profesional</option>
+
+                @for (persona of profesionalesDisponibles(); track persona.id) {
+                  <option [value]="persona.id">
+                    {{ persona.nombre }}
+                  </option>
+                }
+              </select>
+
+              @if (
+                !cargandoEquipo() &&
+                !cargandoDisponibilidad() &&
+                !cargandoHorarios() &&
+                !errorEquipo() &&
+                !errorDisponibilidad() &&
+                !errorHorarios() &&
+                profesionalesDisponibles().length === 0
+              ) {
+                <p class="texto-suave">
+                  No hay horarios disponibles para este tratamiento
+                  en esa fecha. Prueba otra fecha.
+                </p>
+              }
+            </div>
+          }
+
+          @if (profesionalActual()) {
+            <fieldset class="horas-campo" [disabled]="guardandoReserva()">
+              <legend>Horarios disponibles · Hora de Cuenca</legend>
+
+              <div class="horas-opciones">
+                @for (hora of horariosDisponibles(); track hora) {
+                  <label class="hora-opcion">
+                    <input
+                      type="radio"
+                      name="hora"
+                      [value]="hora"
+                      [checked]="horaSeleccionada() === hora"
+                      (change)="horaSeleccionada.set(hora)"
+                    >
+                    <span>{{ formatearHora(hora) }}</span>
+                  </label>
+                } @empty {
+                  <p class="sin-horarios">
+                    No hay horarios disponibles. Prueba otra fecha.
+                  </p>
+                }
+              </div>
+            </fieldset>
+          }
+
+          <div aria-live="polite">
+            @if (resumenCita(); as resumen) {
+              <p>
+                <strong>Horario seleccionado</strong>
+                {{ resumen.inicio }} a {{ resumen.fin }}
+              </p>
+
+              @if (resumen.efecto) {
+                <p>Efecto {{ resumen.efecto }}</p>
+              }
+            }
+          </div>
+
+          <button
+            class="boton boton-ciruela"
+            type="button"
+            [disabled]="
+              !resumenCita() ||
+              guardandoReserva() ||
+              autenticacion.cargandoSesion()
+            "
+            (click)="confirmarCita()"
+          >
+            {{ guardandoReserva() ? 'Guardando…' : 'Confirmar cita' }}
+          </button>
+
+          <p class="mensaje" role="status">
+            {{ mensajeReserva() }}
+          </p>
+        } @else {
+          <p>Elige un tratamiento para consultar sus horarios.</p>
+        }
+      </div>
+    </section>
+  </div>
+
+  @if (cargandoCitas()) {
+    <p class="texto-suave" role="status">Cargando tus citas…</p>
+  }
+
+  @if (errorCitas()) {
+    <p class="mensaje" role="alert">{{ errorCitas() }}</p>
+  }
+
+  @if (citasConfirmadas().length > 0) {
+    <section class="mis-citas" aria-labelledby="titulo-citas">
+      <div class="encabezado-seccion">
+        <h2 id="titulo-citas">Mis citas</h2>
+        <p>Consulta tus reservas y su estado.</p>
+      </div>
+
+      <ul class="lista-citas">
+        @for (cita of citasConfirmadas(); track cita.id) {
+          <li class="cita">
+            <div>
+              <strong>{{ cita.nombre }}</strong>
+
+              <p>
+                {{ cita.fecha }} ·
+                {{ formatearHora(cita.inicio) }} a
+                {{ formatearHora(cita.fin) }} ·
+                {{ cita.profesionalNombre }}
+              </p>
+
+              @if (cita.efecto) {
+                <p>Efecto {{ cita.efecto }}</p>
+              }
+            </div>
+
+            <div class="acciones-cita">
+              <span
+                class="cita-estado"
+                [class.estado-cancelada]="cita.estado === 'CANCELADA'"
+              >
+                @switch (cita.estado) {
+                  @case ('CONFIRMADA') { Confirmada }
+                  @case ('CANCELADA') { Cancelada }
+                  @case ('ATENDIDA') { Atendida }
+                }
+              </span>
+
+              @if (puedeCancelar(cita)) {
+                <button
+                  class="boton boton-contorno"
+                  type="button"
+                  [disabled]="cancelandoId() !== null"
+                  [attr.aria-label]="
+                    'Cancelar ' + cita.nombre + ' del ' + cita.fecha
+                  "
+                  (click)="cancelarCita(cita)"
+                >
+                  {{
+                    cancelandoId() === cita.id
+                      ? 'Cancelando…'
+                      : 'Cancelar cita'
+                  }}
+                </button>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+
+      <p class="mensaje" role="status">
+        {{ mensajeCancelacion() }}
+      </p>
+    </section>
+  }
+</main>
+
+<dialog
+  #ventanaAcceso
+  class="ventana-acceso"
+  aria-label="Iniciar sesión o crear una cuenta"
+>
+  <button
+    class="cerrar-ventana"
+    type="button"
+    aria-label="Cerrar ventana de acceso"
+    (click)="ventanaAcceso.close()"
+  >
+    ×
+  </button>
+
+  <app-acceso
+    [enModal]="true"
+    (autenticado)="accesoCompletado()"
+  />
+</dialog>

@@ -1,0 +1,149 @@
+<section class="tarjeta-horarios" aria-labelledby="titulo-horarios">
+  <h2 id="titulo-horarios">Excepciones de atención</h2>
+
+<p>
+  Horario habitual de todas las estilistas:
+  09:00–13:00 y 14:00–18:00.
+  Selecciona una estilista y una fecha para modificarlo
+  o indicar que no habrá atención.
+</p>
+  <form (ngSubmit)="guardar()" #formulario="ngForm">
+    <fieldset [disabled]="guardando()">
+      <div class="fila-horarios">
+        <div class="campo">
+          <label for="horario-profesional">Estilista</label>
+          <select
+            id="horario-profesional"
+            name="profesional"
+            [(ngModel)]="profesionalId"
+            (ngModelChange)="cargar()"
+            required
+          >
+            <option value="">Selecciona una estilista</option>
+
+            @for (persona of personas(); track persona.id) {
+              <option [value]="persona.id">{{ persona.nombre }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="campo">
+          <label for="horario-fecha">Fecha</label>
+          <input
+            id="horario-fecha"
+            type="date"
+            name="fecha"
+            [min]="fechaMinima"
+            [(ngModel)]="fecha"
+            (ngModelChange)="cargar()"
+            required
+          >
+        </div>
+      </div>
+
+      @if (cargando()) {
+        <p role="status">Consultando horario…</p>
+      }
+
+      @if (
+        profesionalId &&
+        fecha &&
+        !cargando() &&
+        !errorCarga() &&
+        !errorEquipo()
+      ) {
+        <label class="opcion-horario">
+          <input
+            type="checkbox"
+            name="sinAtencion"
+            [(ngModel)]="sinAtencion"
+          >
+          Sin atención en esta fecha
+        </label>
+
+        @if (!sinAtencion) {
+          <div class="fila-horarios">
+            <div class="campo">
+              <label for="inicio1">Inicio de primera franja</label>
+              <input
+                id="inicio1"
+                type="time"
+                name="inicio1"
+                [(ngModel)]="inicio1"
+                required
+              >
+            </div>
+
+            <div class="campo">
+              <label for="fin1">Fin de primera franja</label>
+              <input
+                id="fin1"
+                type="time"
+                name="fin1"
+                [(ngModel)]="fin1"
+                required
+              >
+            </div>
+          </div>
+
+          <label class="opcion-horario">
+            <input
+              type="checkbox"
+              name="segundaFranja"
+              [(ngModel)]="segundaFranja"
+            >
+            Añadir segunda franja
+          </label>
+
+          @if (segundaFranja) {
+            <div class="fila-horarios">
+              <div class="campo">
+                <label for="inicio2">Inicio de segunda franja</label>
+                <input
+                  id="inicio2"
+                  type="time"
+                  name="inicio2"
+                  [(ngModel)]="inicio2"
+                  required
+                >
+              </div>
+
+              <div class="campo">
+                <label for="fin2">Fin de segunda franja</label>
+                <input
+                  id="fin2"
+                  type="time"
+                  name="fin2"
+                  [(ngModel)]="fin2"
+                  required
+                >
+              </div>
+            </div>
+          }
+        }
+
+        <button
+          class="boton boton-ciruela"
+          type="submit"
+          [disabled]="formulario.invalid || guardando()"
+        >
+          {{ guardando() ? 'Guardando…' : 'Guardar horario' }}
+        </button>
+      }
+    </fieldset>
+  </form>
+
+  <p class="mensaje" role="status">{{ mensaje() }}</p>
+
+  @if (errorEquipo()) {
+    <p role="alert">{{ errorEquipo() }}</p>
+  }
+
+  @if (errorCarga()) {
+    <p role="alert">{{ errorCarga() }}</p>
+  }
+
+  @if (error()) {
+    <p role="alert">{{ error() }}</p>
+  }
+</section>

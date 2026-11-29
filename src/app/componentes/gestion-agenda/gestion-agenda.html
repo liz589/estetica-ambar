@@ -1,0 +1,38 @@
+<section id="agenda-admin" aria-labelledby="titulo-agenda">
+  <header class="encabezado"><div><h2 id="titulo-agenda">Agenda de citas</h2><p>Consulta y gestiona reservas. Hora de Cuenca.</p></div></header>
+  <div class="tarjeta filtros">
+    <div><label for="agenda-fecha">Fecha</label><input id="agenda-fecha" type="date" [ngModel]="fecha()" (ngModelChange)="fecha.set($event)" [disabled]="!!procesando()"></div>
+    <div><label for="agenda-estado">Estado</label><select id="agenda-estado" [ngModel]="estado()" (ngModelChange)="estado.set($event)">
+      <option value="TODAS">Todos los estados</option><option value="CONFIRMADA">Confirmada</option><option value="CANCELADA">Cancelada</option><option value="ATENDIDA">Atendida</option>
+    </select></div>
+  </div>
+  @if (cargando()) { <p role="status">Cargando agenda…</p> }
+  @if (errorCarga()) { <p role="alert">{{ errorCarga() }}</p> }
+  @for (cita of filtradas(); track cita.id) {
+    <article class="tarjeta">
+      <h3>{{ cita.nombre }}</h3>
+      <p>{{ cita.fecha }} · {{ hora(cita.inicio) }} a {{ hora(cita.fin) }} · {{ cita.profesionalNombre }}</p>
+      <p>Estado: <strong>{{ cita.estado }}</strong></p>
+      @if (cita.estado === 'CONFIRMADA') {
+        <div class="acciones">
+          <button type="button" class="boton boton-contorno" [disabled]="!!procesando()" (click)="preparar(cita, 'CANCELADA')" [attr.aria-label]="'Cancelar ' + cita.nombre + ' a las ' + hora(cita.inicio)">Cancelar cita</button>
+          <button type="button" class="boton boton-ciruela" [disabled]="!!procesando() || !puedeAtender(cita)" (click)="preparar(cita, 'ATENDIDA')">Marcar atendida</button>
+        </div>
+        @if (!puedeAtender(cita)) { <p>Podrás marcarla atendida cuando termine su horario.</p> }
+      }
+    </article>
+  } @empty {
+    @if (!cargando() && !errorCarga()) { <p>{{ fecha() ? 'No hay citas para este filtro.' : 'Selecciona una fecha.' }}</p> }
+  }
+  @if (pendiente(); as accion) {
+    <div class="tarjeta" role="region" aria-label="Confirmar cambio de estado">
+      <p>¿{{ accion.estado === 'CANCELADA' ? 'Cancelar' : 'Marcar como atendida' }} la cita de {{ accion.cita.profesionalNombre }} a las {{ hora(accion.cita.inicio) }}?</p>
+      <div class="acciones">
+        <button class="boton boton-ciruela" type="button" [disabled]="!!procesando()" (click)="confirmar()">{{ procesando() ? 'Guardando…' : 'Confirmar cambio' }}</button>
+        <button class="boton boton-contorno" type="button" [disabled]="!!procesando()" (click)="pendiente.set(null)">Volver</button>
+      </div>
+    </div>
+  }
+  @if (mensaje()) { <p role="status">{{ mensaje() }}</p> }
+  @if (error()) { <p role="alert">{{ error() }}</p> }
+</section>

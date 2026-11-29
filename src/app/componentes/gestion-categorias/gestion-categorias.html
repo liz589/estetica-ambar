@@ -1,0 +1,45 @@
+<section aria-labelledby="titulo-categorias">
+  <header class="encabezado"><div><h2 id="titulo-categorias">Categorías</h2><p>Crea áreas como Cabello, Manicura o Cejas.</p></div></header>
+  <div class="columnas">
+    <form #formulario="ngForm" class="tarjeta" (ngSubmit)="guardar()">
+      <h3>{{ editandoId ? 'Editar categoría' : 'Nueva categoría' }}</h3>
+      <fieldset [disabled]="guardando() || preparando() || procesandoImagen()">
+        <label for="categoria-nombre">Nombre</label>
+        <input id="categoria-nombre" name="nombre" [(ngModel)]="nombre" required minlength="2" maxlength="80">
+        <label for="categoria-descripcion">Descripción</label>
+        <textarea id="categoria-descripcion" name="descripcion" [(ngModel)]="descripcion" required minlength="5" maxlength="500" rows="3"></textarea>
+        <label for="categoria-imagen">Imagen de la categoría (opcional)</label>
+        <input #archivoImagen id="categoria-imagen" class="archivo-imagen" type="file" accept="image/jpeg,image/png,image/webp" (click)="archivoImagen.value = ''" (change)="seleccionarImagen($event)" aria-describedby="ayuda-imagen">
+        <small id="ayuda-imagen">Elige una foto JPG, PNG o WebP de hasta 8 MB.</small>
+        @if (imagen) {
+          <figure class="vista-imagen">
+            <img [src]="imagen" [alt]="textoAlternativo || nombre || 'Vista previa de la categoría'" (error)="imagenError($event)">
+            <figcaption>{{ nombreArchivo() || 'Imagen actual' }}</figcaption>
+          </figure>
+          <button class="boton boton-contorno quitar-imagen" type="button" (click)="quitarImagen()">Quitar imagen</button>
+        } @else { <p class="ayuda">Si no eliges una foto, se usará la imagen del centro.</p> }
+        <label for="categoria-alternativo">Descripción de la imagen</label>
+        <input id="categoria-alternativo" name="alternativo" [(ngModel)]="textoAlternativo" maxlength="160" placeholder="Tratamiento de cabello">
+        <label class="casilla"><input type="checkbox" name="activo" [(ngModel)]="activo"> Visible para nuevas reservas</label>
+        <div class="acciones">
+          <button class="boton boton-ciruela" type="submit" [disabled]="formulario.invalid || guardando() || preparando() || procesandoImagen()">{{ guardando() ? 'Guardando…' : 'Guardar categoría' }}</button>
+          @if (editandoId) { <button class="boton boton-contorno" type="button" (click)="nueva()">Cancelar edición</button> }
+        </div>
+      </fieldset>
+      @if (procesandoImagen()) { <p role="status">Preparando la imagen…</p> }
+    </form>
+    <div>
+      @if (cargando() || preparando()) { <p role="status">Preparando categorías…</p> }
+      @if (errorCarga()) { <p role="alert">{{ errorCarga() }}</p> }
+      @for (categoria of lista(); track categoria.id) {
+        <article class="tarjeta ficha-categoria">
+          <img class="miniatura" [src]="categoria.imagen" [alt]="categoria.textoAlternativo" loading="lazy" (error)="imagenError($event)">
+          <div class="datos-categoria"><h3>{{ categoria.nombre }}</h3><p>{{ categoria.descripcion }}</p><p>{{ categoria.activo ? 'Activa' : 'Inactiva' }}</p></div>
+          <button class="boton boton-contorno" type="button" [disabled]="guardando() || preparando() || procesandoImagen()" (click)="editar(categoria)" [attr.aria-label]="'Editar ' + categoria.nombre">Editar</button>
+        </article>
+      }
+    </div>
+  </div>
+  @if (mensaje()) { <p role="status">{{ mensaje() }}</p> }
+  @if (error()) { <p role="alert">{{ error() }}</p> }
+</section>

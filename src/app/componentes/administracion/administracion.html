@@ -1,0 +1,54 @@
+<header class="cabecera">
+  <div class="contenedor barra-admin">
+    <a class="marca" routerLink="/"><span class="marca-sello" aria-hidden="true">A</span><span>Estética <strong>Ámbar</strong></span></a>
+    <nav class="acciones-admin" aria-label="Navegación administrativa">
+      <a class="boton boton-contorno" routerLink="/">Ver catálogo</a>
+      <button class="boton boton-ciruela" type="button" [disabled]="cerrandoSesion()" (click)="cerrarSesion()">{{ cerrandoSesion() ? 'Cerrando…' : 'Cerrar sesión' }}</button>
+    </nav>
+  </div>
+</header>
+<main class="contenedor pagina-admin">
+  @if (permisos.cargando()) {
+    <p role="status">Comprobando acceso…</p>
+  } @else if (permisos.esAdministradora()) {
+    <section class="bienvenida-admin" aria-labelledby="titulo-admin">
+      <p class="ubicacion">Administración · Estética Ámbar</p><h1 id="titulo-admin">Gestiona tu centro</h1>
+      <p>Sesión de administradora: <strong>{{ autenticacion.usuario()?.email }}</strong></p>
+    </section>
+    <nav
+      #menuAdministracion
+      class="menu-admin"
+      aria-label="Apartados de administración"
+    >
+      @for (opcion of apartados; track opcion.id) {
+        <button
+          type="button"
+          class="opcion-menu"
+          [class.opcion-activa]="apartado() === opcion.id"
+          [attr.aria-current]="apartado() === opcion.id ? 'true' : null"
+          [attr.aria-controls]="'panel-' + opcion.id"
+          (click)="seleccionarApartado(opcion.id)"
+        >
+          {{ opcion.nombre }}
+        </button>
+      }
+    </nav>
+
+    <div class="apartados-admin">
+      <section id="panel-estilistas" aria-label="Gestión de estilistas" [hidden]="apartado() !== 'estilistas'">
+        <app-gestion-estilistas />
+      </section>
+      <section id="panel-horarios" aria-label="Gestión de horarios" [hidden]="apartado() !== 'horarios'">
+        <app-gestion-horarios />
+      </section>
+      <section id="panel-servicios" aria-label="Gestión de servicios" [hidden]="apartado() !== 'servicios'">
+        <app-gestion-servicios />
+      </section>
+      <section id="panel-agenda" aria-label="Agenda de citas" [hidden]="apartado() !== 'agenda'">
+        <app-gestion-agenda />
+      </section>
+    </div>
+  }
+  @if (error()) { <p class="mensaje" role="alert">{{ error() }}</p> }
+  @if (permisos.error()) { <p class="mensaje" role="alert">{{ permisos.error() }}</p> }
+</main>

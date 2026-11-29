@@ -1,0 +1,62 @@
+:host {
+  display: block;
+  margin-top: 32px;
+}
+
+.tarjeta-horarios {
+  padding: 28px;
+  border: 1px solid #ead8d0;
+  border-radius: 20px;
+  background: #fffcf8;
+}
+
+fieldset {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.fila-horarios {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-block: 20px;
+}
+
+label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.campo input,
+.campo select {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #dfccc2;
+  border-radius: 10px;
+  background: #fff;
+  color: #4e2b40;
+  font: inherit;
+}
+
+.opcion-horario {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-block: 20px;
+}
+
+.opcion-horario input {
+  width: auto;
+  accent-color: #4e2b40;
+}
+
+
+@media (max-width: 650px) {
+  .fila-horarios {
+    grid-template-columns: 1fr;
+  }
+}

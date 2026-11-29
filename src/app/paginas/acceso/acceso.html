@@ -1,0 +1,83 @@
+<main class="contenedor pagina-acceso" [class.en-modal]="enModal()">
+    <a class="marca" routerLink="/">
+        <span class="marca-sello" aria-hidden="true">A</span>
+        <span>Estética <strong>Ámbar</strong></span>
+    </a>
+
+    <section class="panel-reserva tarjeta-acceso">
+        <div class="panel-encabezado">
+            <h1>
+                {{ modoRegistro() ? 'Crea tu cuenta' : 'Inicia sesión' }}
+            </h1>
+        </div>
+
+        <form #formulario="ngForm" (ngSubmit)="enviar(formulario)" novalidate>
+            <fieldset [disabled]="enviando()">
+                <div class="campo">
+                    <label for="correo">Correo electrónico</label>
+
+                    <input id="correo" name="correo" type="email" autocomplete="email" [(ngModel)]="correo"
+                        #campoCorreo="ngModel" required email>
+
+                    @if (campoCorreo.invalid && campoCorreo.touched) {
+                    <p class="error">Escribe un correo válido.</p>
+                    }
+                </div>
+
+                <div class="campo">
+                    <label for="clave">Contraseña</label>
+
+                    <input id="clave" name="clave" type="password" [attr.autocomplete]="
+              modoRegistro() ? 'new-password' : 'current-password'
+            " [(ngModel)]="clave" #campoClave="ngModel" [minlength]="modoRegistro() ? 6 : 1" required>
+
+                    @if (campoClave.invalid && campoClave.touched) {
+                    <p class="error">
+                        {{
+                        modoRegistro()
+                        ? 'Escribe al menos 6 caracteres.'
+                        : 'Escribe tu contraseña.'
+                        }}
+                    </p>
+                    }
+                </div>
+
+                @if (modoRegistro()) {
+                <div class="campo">
+                    <label for="confirmar-clave">Repite la contraseña</label>
+
+                    <input id="confirmar-clave" name="confirmarClave" type="password" autocomplete="new-password"
+                        [(ngModel)]="confirmarClave" required>
+                </div>
+                }
+
+                <button class="boton boton-ciruela" type="submit"
+                    [disabled]="enviando() || autenticacion.cargandoSesion()">
+                    {{
+                    enviando()
+                    ? 'Procesando…'
+                    : modoRegistro()
+                    ? 'Crear cuenta'
+                    : 'Iniciar sesión'
+                    }}
+                </button>
+
+                <button class="boton boton-contorno" type="button" (click)="cambiarModo(formulario)">
+                    {{
+                    modoRegistro()
+                    ? 'Ya tengo cuenta'
+                    : 'Quiero crear una cuenta'
+                    }}
+                </button>
+            </fieldset>
+
+            @if (autenticacion.cargandoSesion()) {
+            <p role="status">Comprobando sesión…</p>
+            }
+
+            <p class="error" role="alert">
+                {{ error() || autenticacion.errorSesion() }}
+            </p>
+        </form>
+    </section>
+</main>

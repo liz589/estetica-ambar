@@ -1,0 +1,37 @@
+<section id="equipo" aria-labelledby="titulo-equipo">
+  <header class="encabezado"><div><h2 id="titulo-equipo">Estilistas</h2><p>Gestiona tu equipo y sus especialidades.</p></div>
+    <div class="acciones"><button class="boton boton-ciruela" type="button" [disabled]="guardando()" (click)="limpiar(); mensaje.set(''); error.set('')">Nueva estilista</button>
+      <button class="boton boton-contorno" type="button" [disabled]="guardando()" (click)="registrarEquipoActual()">Registrar equipo actual</button></div>
+  </header>
+  @if (errorCategorias()) { <p role="alert">{{ errorCategorias() }}</p> }
+  <div class="columnas">
+    <form class="tarjeta" #formulario="ngForm" (ngSubmit)="guardar()">
+      <h3>{{ editandoId ? 'Editar estilista' : 'Nueva estilista' }}</h3>
+      <fieldset [disabled]="guardando()">
+        <label for="estilista-nombre">Nombre</label><input id="estilista-nombre" name="nombre" [(ngModel)]="nombre" required minlength="2" maxlength="80">
+        <fieldset><legend>Especialidades</legend>
+          @for (opcion of opciones(); track opcion.id) {
+            <label class="casilla"><input type="checkbox" [checked]="categorias.includes(opcion.id)" #casilla (change)="cambiarCategoria(opcion.id, casilla.checked)"> {{ opcion.nombre }}{{ opcion.activo ? '' : ' (categoría inactiva)' }}</label>
+          } @empty { <p>Crea las especialidades en el apartado Categorías.</p> }
+        </fieldset>
+        <label class="casilla"><input type="checkbox" name="activo" [(ngModel)]="activo"> Activa para nuevas reservas</label>
+        <div class="acciones">
+          <button class="boton boton-ciruela" type="submit" [disabled]="formulario.invalid || guardando() || categorias.length === 0 || !!errorCategorias()">{{ guardando() ? 'Guardando…' : 'Guardar estilista' }}</button>
+          @if (editandoId) { <button class="boton boton-contorno" type="button" (click)="limpiar()">Cancelar edición</button> }
+        </div>
+      </fieldset>
+    </form>
+    <div>
+      @if (cargando()) { <p role="status">Cargando equipo…</p> }
+      @if (errorCarga()) { <p role="alert">{{ errorCarga() }}</p> }
+      @for (persona of personas(); track persona.id) {
+        <article class="tarjeta"><h3>{{ persona.nombre }}</h3><p>{{ persona.activo ? 'Activa' : 'Inactiva' }}</p>
+          <ul>@for (categoria of persona.categorias; track categoria) { <li>{{ nombreCategoria(categoria) }}</li> }</ul>
+          <button type="button" class="boton boton-contorno" [disabled]="guardando()" (click)="editar(persona)" [attr.aria-label]="'Editar ' + persona.nombre">Editar</button>
+        </article>
+      }
+    </div>
+  </div>
+  @if (mensaje()) { <p role="status">{{ mensaje() }}</p> }
+  @if (error()) { <p role="alert">{{ error() }}</p> }
+</section>
