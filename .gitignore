@@ -42,3 +42,17 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+node_modules/
+dist/
+.angular/
+.env
+.env.*
+!.env.example
+*.log
+*.pem
+*.key
+*serviceAccount*.json
+*service-account*.json
+*firebase-adminsdk*.json
+respaldo-administracion/
